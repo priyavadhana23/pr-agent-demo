@@ -1,0 +1,130 @@
+[
+  {
+    "order_id": 1001,
+    "user_id": 1,
+    "status": "delivered",
+    "discount_percent": 10.0,
+    "total_amount": 98.97,
+    "created_at": "2026-07-15T10:30:00",
+    "updated_at": "2026-07-18T09:00:00",
+    "items": [
+      {
+        "item_id": 1,
+        "order_id": 1001,
+        "product_id": 101,
+        "product_name": "Widget A",
+        "quantity": 2,
+        "unit_price": 29.99
+      },
+      {
+        "item_id": 2,
+        "order_id": 1001,
+        "product_id": 102,
+        "product_name": "Widget B",
+        "quantity": 1,
+        "unit_price": 49.99
+      }
+    ],
+    "payment": {
+      "payment_id": 501,
+      "order_id": 1001,
+      "amount": 98.97,
+      "method": "credit_card",
+      "status": "success",
+      "transaction_id": "A1B2C3D4E5F6G7H8",
+      "processed_at": "2026-07-15T10:31:05"
+    }
+  },
+  {
+    "order_id": 1002,
+    "user_id": 2,
+    "status": "confirmed",
+    "discount_percent": 0.0,
+    "total_amount": 149.95,
+    "created_at": "2026-07-20T14:45:00",
+    "updated_at": "2026-07-20T14:46:00",
+    "items": [
+      {
+        "item_id": 3,
+        "order_id": 1002,
+        "product_id": 103,
+        "product_name": "Gadget Pro",
+        "quantity": 1,
+        "unit_price": 149.95
+      }
+    ],
+    "payment": {
+      "payment_id": 502,
+      "order_id": 1002,
+      "amount": 149.95,
+      "method": "debit_card",
+      "status": "success",
+      "transaction_id": "Z9Y8X7W6V5U4T3S2",
+      "processed_at": "2026-07-20T14:45:30"
+    }
+  },
+  {
+    "order_id": 1003,
+    "user_id": 1,
+    "status": "pending",
+    "discount_percent": 25.0,
+    "total_amount": 224.93,
+    "created_at": "2026-08-01T08:00:00",
+    "updated_at": "2026-08-01T08:00:00",
+    "items": [
+      {
+        "item_id": 4,
+        "order_id": 1003,
+        "product_id": 104,
+        "product_name": "Super Cable",
+        "quantity": 5,
+        "unit_price": 9.99
+      },
+      {
+        "item_id": 5,
+        "order_id": 1003,
+        "product_id": 105,
+        "product_name": "Power Adapter",
+        "quantity": 3,
+        "unit_price": 79.99
+      }
+    ],
+    "payment": {
+      "payment_id": 503,
+      "order_id": 1003,
+      "amount": 224.93,
+      "method": "paypal",
+      "status": "failed",
+      "transaction_id": null,
+      "processed_at": "2026-08-01T08:01:00"
+    }
+  },
+  {
+    "order_id": 1004,
+    "user_id": 3,
+    "status": "cancelled",
+    "discount_percent": 0.0,
+    "total_amount": 19999.99,
+    "created_at": "2026-08-05T16:00:00",
+    "updated_at": "2026-08-05T16:02:00",
+    "items": [
+      {
+        "item_id": 6,
+        "order_id": 1004,
+        "product_id": 106,
+        "product_name": "Enterprise Server",
+        "quantity": 1,
+        "unit_price": 19999.99
+      }
+    ],
+    "payment": {
+      "payment_id": 504,
+      "order_id": 1004,
+      "amount": 19999.99,
+      "method": "credit_card",
+      "status": "failed",
+      "transaction_id": null,
+      "processed_at": "2026-08-05T16:00:45"
+    }
+  }
+]
