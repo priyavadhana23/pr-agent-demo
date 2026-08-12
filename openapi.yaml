@@ -1,0 +1,347 @@
+openapi: "3.0.0"
+
+# NOTE: This OpenAPI specification intentionally contains API quality issues
+# for demonstration/testing purposes with an AI API Quality Analyzer.
+# Issues are marked with # API-ISSUE comments.
+
+info:
+  title: Order Payment API
+  # API-ISSUE: Missing 'description' field for the API overview
+  version: "1.0"
+  # API-ISSUE: Missing 'contact' and 'license' info
+
+# API-ISSUE: No 'servers' block defined — clients don't know base URL
+
+paths:
+
+  # ----------------------------------------------------------------
+  # Users
+  # ----------------------------------------------------------------
+
+  /users:
+    post:
+      summary: Create user
+      # API-ISSUE: No 'description' — summary alone is insufficient
+      # API-ISSUE: No 'operationId' defined
+      # API-ISSUE: No 'tags' grouping
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  # API-ISSUE: No minLength/maxLength constraints on username
+                email:
+                  type: string
+                  # API-ISSUE: format: email not specified
+                password:
+                  type: string
+                  # API-ISSUE: No minLength for password strength enforcement
+                role:
+                  type: string
+              # API-ISSUE: 'required' array missing — all fields treated as optional
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user_id:
+                    type: integer
+                  username:
+                    type: string
+                  # API-ISSUE: No 'success' field in response schema despite code returning it
+        # API-ISSUE: Missing 400 (validation error) response
+        # API-ISSUE: Missing 409 (conflict — duplicate username) response
+        # API-ISSUE: Missing 500 response
+
+  /users/{user_id}:
+    get:
+      summary: Get user
+      # API-ISSUE: No 'operationId'
+      # API-ISSUE: No 'tags'
+      # API-ISSUE: No authentication/security requirement declared
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            # API-ISSUE: No 'minimum: 1' constraint on user_id
+      responses:
+        "200":
+          description: User record
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user_id:
+                    type: integer
+                  username:
+                    type: string
+                  email:
+                    type: string
+                  password:
+                    type: string
+                    # API-ISSUE: password_hash returned in response — sensitive field should be excluded
+        # API-ISSUE: Missing 404 response for user not found
+        # API-ISSUE: Missing 401/403 responses
+
+  # ----------------------------------------------------------------
+  # Authentication
+  # ----------------------------------------------------------------
+
+  /login:
+    post:
+      summary: Authenticate user
+      # API-ISSUE: Inconsistent naming — other resources use nouns (/users, /orders) but this uses a verb (/login)
+      # API-ISSUE: No 'operationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+              required:
+                - username
+                - password
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                  role:
+                    # API-ISSUE: 'role' has no enum constraint — any value accepted
+                    type: string
+                  user_id:
+                    type: integer
+        "401":
+          description: bad credentials
+          # API-ISSUE: Inconsistent casing in description ("bad credentials" vs "User created")
+          # API-ISSUE: No response schema for error responses
+        # API-ISSUE: Missing 400 (missing fields) response
+
+  # ----------------------------------------------------------------
+  # Orders
+  # ----------------------------------------------------------------
+
+  /orders:
+    post:
+      summary: Create an order
+      # API-ISSUE: No 'operationId'
+      # API-ISSUE: No authentication/security requirement declared
+      tags:
+        - orders
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user_id:
+                  type: integer
+                items:
+                  type: array
+                  # API-ISSUE: No 'minItems: 1' constraint
+                  items:
+                    type: object
+                    properties:
+                      product_id:
+                        type: integer
+                      product_name:
+                        type: string
+                      quantity:
+                        type: integer
+                        # API-ISSUE: No minimum: 1 or maximum: 100 constraint matching business logic
+                      unit_price:
+                        type: number
+                        # API-ISSUE: No minimum: 0 constraint — negative prices allowed by spec
+                    # API-ISSUE: No 'required' array for item fields
+                discount_percent:
+                  type: number
+                  # API-ISSUE: No minimum/maximum (0–50) constraints matching business logic
+              required:
+                - user_id
+                - items
+      responses:
+        "200":
+          # API-ISSUE: Should be 201 Created for resource creation, not 200
+          description: Order created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  order_id:
+                    type: integer
+                  total_amount:
+                    type: number
+        "400":
+          description: Validation error
+          # API-ISSUE: No error response schema defined
+
+  /orders/{order_id}:
+    get:
+      summary: Get order details
+      # API-ISSUE: No 'operationId'
+      tags:
+        - orders
+      parameters:
+        - name: order_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Order details
+          content:
+            application/json:
+              schema:
+                # API-ISSUE: Inline schema not reused — same Order object defined differently
+                # in multiple places instead of using $ref to a shared component
+                type: object
+                properties:
+                  order_id:
+                    type: integer
+                  user_id:
+                    type: integer
+                  status:
+                    type: string
+                    # API-ISSUE: No enum constraint for valid statuses
+                  total_amount:
+                    type: number
+                  items:
+                    type: array
+                    items:
+                      type: object
+        # API-ISSUE: Missing 404 response
+
+    patch:
+      summary: Update order status
+      # API-ISSUE: No 'operationId'
+      # API-ISSUE: No 'description' explaining valid status transitions
+      tags:
+        - orders
+      parameters:
+        - name: order_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  # API-ISSUE: No enum for valid statuses: pending, confirmed, shipped, delivered, cancelled
+              # API-ISSUE: 'required: [status]' missing
+      responses:
+        "200":
+          description: Status updated
+          # API-ISSUE: No response schema
+
+  # ----------------------------------------------------------------
+  # Payments
+  # ----------------------------------------------------------------
+
+  /payments:
+    post:
+      summary: Process payment
+      # API-ISSUE: No 'operationId'
+      # API-ISSUE: No 'tags'  (inconsistent — orders endpoints have tags, payments don't)
+      # API-ISSUE: No 'description' explaining payment flow
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                order_id:
+                  type: integer
+                amount:
+                  type: number
+                method:
+                  type: string
+                  # API-ISSUE: No enum constraint for valid methods (credit_card, debit_card, paypal)
+                card_number:
+                  type: string
+                  # API-ISSUE: No pattern constraint for card number format
+                card_expiry:
+                  type: string
+                card_cvv:
+                  type: string
+                  # API-ISSUE: card_cvv is a sensitive field; should be marked writeOnly: true
+              required:
+                - order_id
+                - amount
+                - method
+      responses:
+        "200":
+          description: Payment result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  transaction_id:
+                    type: string
+                  amount:
+                    type: number
+                  # API-ISSUE: 'success' boolean missing from response schema
+        "400":
+          description: Bad request
+          # API-ISSUE: No error schema
+        # API-ISSUE: Missing 402 (Payment Required / declined) response
+        # API-ISSUE: Missing 404 (order not found) response
+
+  /payments/{order_id}:
+    get:
+      summary: Get payment status
+      # API-ISSUE: Inconsistent resource naming — other detail endpoints use the resource's own ID
+      # (e.g. /orders/{order_id}) but here order_id is used to look up a payment,
+      # making it confusing. Should be /payments/{payment_id} or /orders/{order_id}/payment
+      # API-ISSUE: No 'operationId'
+      # API-ISSUE: No 'tags'
+      parameters:
+        - name: order_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: payment info
+          # API-ISSUE: Inconsistent casing ("payment info" vs "User record" vs "Order details")
+          content:
+            application/json:
+              schema:
+                type: object
+                # API-ISSUE: Response schema properties not defined — completely empty object schema
+        # API-ISSUE: Missing 404 response
+
+# API-ISSUE: No 'components/schemas' section — all schemas are inline and duplicated
+# API-ISSUE: No 'components/securitySchemes' defined — authentication mechanism not documented
+# API-ISSUE: No global 'security' requirement
